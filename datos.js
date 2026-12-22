@@ -1,0 +1,46 @@
+/* Conexión compartida entre el menú de clientes (index.html) y la pantalla de cocina (cocina.html).
+   Mientras FIREBASE_CONFIG sea null, todo funciona en MODO PRUEBA: los pedidos solo se guardan
+   en este navegador (sirve para probar con dos pestañas abiertas).
+   Para que funcione de verdad entre celulares y tablet, pega aquí la configuración de Firebase. */
+const FIREBASE_CONFIG = null;
+/* Ejemplo de cómo se ve cuando la pegues:
+const FIREBASE_CONFIG = {
+  apiKey: "...",
+  authDomain: "...firebaseapp.com",
+  projectId: "...",
+  storageBucket: "...",
+  messagingSenderId: "...",
+  appId: "..."
+};
+*/
+
+const Datos = (() => {
+  if (!FIREBASE_CONFIG) {
+    const K = "pedidos_prueba";
+    const leer = () => JSON.parse(localStorage.getItem(K) || "[]");
+    const poner = l => localStorage.setItem(K, JSON.stringify(l));
+    return {
+      modo: "prueba",
+      guardar: async p => { const l = leer(); l.push({ ...p, id: "p" + Date.now(), listo: false }); poner(l); },
+      escuchar: cb => { cb(leer()); addEventListener("storage", e => { if (e.key === K) cb(leer()); }); },
+      marcar: async (id, listo) => { const l = leer(); const p = l.find(x => x.id === id); if (p) p.listo = listo; poner(l); }
+    };
+  }
+  const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  let fs, db;
+  const iniciar = async () => {
+    if (db) return;
+    const { initializeApp } = await import(SDK + "firebase-app.js");
+    fs = await import(SDK + "firebase-firestore.js");
+    db = fs.getFirestore(initializeApp(FIREBASE_CONFIG));
+  };
+  return {
+    modo: "real",
+    guardar: async p => { await iniciar(); await fs.addDoc(fs.collection(db, "pedidos"), { ...p, listo: false }); },
+    escuchar: async cb => {
+      await iniciar();
+      fs.onSnapshot(fs.query(fs.collection(db, "pedidos"), fs.orderBy("hora")), snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
+    },
+    marcar: async (id, listo) => { await iniciar(); await fs.updateDoc(fs.doc(db, "pedidos", id), { listo }); }
+  };
+})();
