@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cocina · MASS RIKI’S</title>
+<style>
+:root{--pino:#1f5a3a;--tinta:#16264a;--tomate:#d9381e;--crema:#fffaf0;--papel:#f6d743}
+*{box-sizing:border-box}
+body{margin:0;background:#eef0e8;color:var(--tinta);font:400 1.1rem/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--pino);color:var(--crema);padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+header h1{margin:0;font-size:1.3rem;margin-right:auto}
+header button{font:700 1rem system-ui,sans-serif;border:2px solid var(--crema);background:transparent;color:var(--crema);padding:.5rem .9rem;border-radius:.5rem;cursor:pointer}
+header button.on{background:var(--papel);border-color:var(--papel);color:var(--tinta)}
+#aviso{background:var(--papel);padding:.4rem 1rem;font-weight:700;display:none}
+#aviso.error{background:var(--tomate);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;padding:1rem}
+.vacio{grid-column:1/-1;text-align:center;padding:3rem 1rem;opacity:.6;font-size:1.3rem}
+.card{background:var(--crema);border:3px solid var(--tinta);border-radius:.8rem;padding:.8rem;display:flex;flex-direction:column;gap:.4rem}
+.card.tarde{border-color:var(--tomate);box-shadow:0 0 0 3px rgba(217,56,30,.25)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.mesa{font-size:2rem;font-weight:900;line-height:1}
+.hora{font-size:.9rem;text-align:right}
+.quien{font-weight:700}
+.items{list-style:none;margin:.2rem 0;padding:0;flex:1}
+.items li{padding:.2rem 0;border-bottom:1px dashed rgba(22,38,74,.3);font-weight:600}
+.nota{background:var(--papel);padding:.3rem .5rem;border-radius:.4rem;font-weight:700}
+.card button{font:800 1.1rem system-ui,sans-serif;border:0;border-radius:.6rem;padding:.8rem;background:var(--pino);color:var(--crema);cursor:pointer}
+.card.listo{opacity:.55}
+.card.listo .items li,.card.listo .mesa{text-decoration:line-through}
+.card.listo button{background:transparent;color:var(--tinta);border:2px solid var(--tinta)}
+button:focus-visible{outline:3px solid var(--tomate);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cocina · MASS RIKI’S</h1>
+  <button id="bPend" class="on">Pendientes <span id="nPend">0</span></button>
+  <button id="bList">Listos</button>
+  <button id="bSon">Activar sonido</button>
+  <button id="bProbar">Probar campana</button>
+</header>
+<div id="aviso">Modo prueba: los pedidos solo se ven en este navegador. Conecta Firebase en datos.js.</div>
+<main id="grid"></main>
+<script src="datos.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let pedidos = [], vista = "pend", sonido = false, primera = true;
+const vistos = new Set();
+let errorDB = false, sinRed = false, tCache = null;
+
+const etiqueta = m => String(m) === "Sin mesa" ? "Sin mesa" : "Mesa " + (String(m) === "19-20" ? "19 y 20" : String(m));
+const hhmm = iso => new Date(iso).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
+const hace = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 1 ? "ahora" : "hace " + m + " min"; };
+
+let ctx = null;
+function iniciarAudio() {
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); } catch (e) {}
+}
+function pitar() {
+  if (!sonido || !ctx) return;
+  try {
+    if (ctx.state === "suspended") ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = .25;
+    o.start(); o.stop(ctx.currentTime + .45);
+  } catch (e) {}
+}
+function avisar() {
+  const el = $("aviso");
+  if (errorDB || sinRed) { el.textContent = errorDB ? "No se pueden leer los pedidos (revisa la conexión o los permisos de la base de datos). Avisa a Juanjoo." : "Sin conexión con la base de datos: los pedidos nuevos pueden no llegar."; el.className = "error"; el.style.display = "block"; }
+  else if (Datos.modo === "prueba") { el.textContent = "Modo prueba: los pedidos solo se ven en este navegador. Conecta Firebase en datos.js."; el.className = ""; el.style.display = "block"; }
+  else el.style.display = "none";
+}
+function estadoRed(fromCache) {
+  clearTimeout(tCache);
+  if (!fromCache) { sinRed = false; errorDB = false; avisar(); }
+  else tCache = setTimeout(() => { sinRed = true; avisar(); }, 5000);
+}
+addEventListener("offline", () => { sinRed = true; avisar(); });
+addEventListener("online", () => { sinRed = false; avisar(); });
+
+function pintar() {
+  const pend = pedidos.filter(p => !p.listo).sort((a, b) => String(a.hora).localeCompare(String(b.hora)));
+  const list = pedidos.filter(p => p.listo).sort((a, b) => String(b.hora).localeCompare(String(a.hora))).slice(0, 30);
+  $("nPend").textContent = pend.length;
+  const lista = vista === "pend" ? pend : list;
+  $("grid").innerHTML = lista.length ? lista.map(p => {
+    const tarde = !p.listo && (Date.now() - new Date(p.hora)) > 15 * 60000;
+    return '<article class="card' + (p.listo ? " listo" : "") + (tarde ? " tarde" : "") + '">' +
+      '<div class="top"><span class="mesa">' + esc(etiqueta(p.mesa)) + '</span><span class="hora">' + hhmm(p.hora) + '<br>' + hace(p.hora) + '</span></div>' +
+      (p.comensal ? '<div class="quien">' + esc(p.comensal) + '</div>' : "") +
+      '<ul class="items">' + (p.items || []).map(i => "<li>" + esc(i.cant) + " × " + esc(i.nombre) + "</li>").join("") + "</ul>" +
+      (p.nota ? '<div class="nota">' + esc(p.nota) + "</div>" : "") +
+      '<button data-id="' + esc(p.id) + '" data-l="' + (p.listo ? 0 : 1) + '">' + (p.listo ? "Deshacer" : "Listo ✓") + "</button></article>";
+  }).join("") : '<div class="vacio">' + (vista === "pend" ? "No hay pedidos pendientes" : "Todavía no hay pedidos listos") + "</div>";
+}
+
+$("grid").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  Promise.resolve(Datos.marcar(b.dataset.id, b.dataset.l === "1")).catch(() => { alert("No se pudo actualizar el pedido. Revisa la conexión e inténtalo otra vez."); });
+});
+$("bPend").onclick = () => { vista = "pend"; $("bPend").classList.add("on"); $("bList").classList.remove("on"); pintar(); };
+$("bList").onclick = () => { vista = "list"; $("bList").classList.add("on"); $("bPend").classList.remove("on"); pintar(); };
+$("bSon").onclick = () => { sonido = true; iniciarAudio(); $("bSon").textContent = "Sonido activado"; $("bSon").classList.add("on"); pitar(); };
+$("bProbar").onclick = () => { if (!sonido) $("bSon").click(); else pitar(); };
+avisar();
+
+Datos.escuchar((lista, fromCache) => {
+  let nuevo = false;
+  lista.forEach(p => { if (!vistos.has(p.id)) { vistos.add(p.id); if (!primera && !p.listo) nuevo = true; } });
+  primera = false;
+  pedidos = lista.filter(p => p && p.hora && !isNaN(new Date(p.hora)));
+  if (nuevo) pitar();
+  pintar();
+  estadoRed(fromCache);
+}, () => { errorDB = true; avisar(); });
+setInterval(pintar, 30000);
+</script>
+</body>
+</html>

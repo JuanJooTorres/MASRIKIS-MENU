@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MASS RIKI’S · Menú del día</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--pino:#1f5a3a;--papel:#f6d743;--tinta:#16264a;--tomate:#d9381e;--blanco:#fffaf0;--suave:#e9c92f;
+--display:"Bowlby One","Arial Black",sans-serif;--texto:"Nunito Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{position:relative;overflow-x:hidden;margin:0;background-color:var(--blanco);background-image:linear-gradient(rgba(190,35,35,.22) 50%,transparent 50%),linear-gradient(90deg,rgba(190,35,35,.22) 50%,transparent 50%);background-size:44px 44px;color:var(--tinta);font:400 1.05rem/1.5 var(--texto);padding-bottom:6rem}
+header{position:relative;z-index:1;color:var(--blanco);padding:2.6rem max(1.25rem,calc((100% - 40rem)/2)) 2.2rem;background:radial-gradient(circle,rgba(255,255,255,.75) 0 2px,transparent 3px) 20px 40px/90px 70px,radial-gradient(circle,rgba(255,255,255,.5) 0 1.5px,transparent 2.5px) 60px 10px/130px 90px,var(--pino)}
+header::before{content:"";position:absolute;top:0;left:0;right:0;height:24px;background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)) 0 9px/100% 2px no-repeat,radial-gradient(circle at 10px 13px,#f6d743 0 5px,transparent 6px) 0 0/80px 24px repeat-x,radial-gradient(circle at 30px 15px,#e8452c 0 5px,transparent 6px) 0 0/80px 24px repeat-x,radial-gradient(circle at 50px 13px,#fffaf0 0 5px,transparent 6px) 0 0/80px 24px repeat-x,radial-gradient(circle at 70px 15px,#4db3e6 0 5px,transparent 6px) 0 0/80px 24px repeat-x}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:15px;background:radial-gradient(circle at 14px 15px,var(--blanco) 0 14.5px,transparent 15px) 0 0/28px 15px repeat-x}
+.adorno{position:absolute;right:max(1.25rem,calc((100% - 40rem)/2));top:2.4rem;font-size:2.6rem;line-height:1}
+.navi{margin:.3rem 0 0;font:400 1rem var(--display);color:var(--papel)}
+h1{font:400 2.1rem/1.05 var(--display);margin:0}
+h1 .k{background:var(--tomate);color:var(--blanco);padding:0 .25em;border-radius:.15em;display:inline-block;transform:rotate(-3deg)}
+.sub{margin:.5rem 0 0;font-weight:600}
+.mesa{margin-top:1rem;display:flex;gap:.5rem;align-items:center;font-weight:800}
+.mesa select{font:inherit;padding:.3rem .5rem;border:2px solid var(--tinta);border-radius:.4rem;background:var(--blanco);color:var(--tinta)}
+.mesa b{background:var(--papel);color:var(--tinta);padding:.2rem .7rem;border-radius:2rem}
+main{position:relative;z-index:1;max-width:40rem;margin:1.25rem auto;width:calc(100% - 1.5rem);background:var(--blanco);border:3px solid var(--tinta);border-radius:.9rem;padding:0 1.25rem 1rem;box-shadow:0 .35rem 0 rgba(22,38,74,.25)}
+h2{font:400 1.35rem var(--display);color:var(--pino);margin:1.5rem 0 .5rem;border-bottom:3px solid var(--tomate);padding-bottom:.25rem}
+.item{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px dashed rgba(22,38,74,.4)}
+.item.agotado{opacity:.45}
+.item h3{margin:0;font-size:1.05rem;font-weight:800}
+.item p{margin:.1rem 0 0;font-size:.92rem}
+.precio{font-weight:800;margin-top:.2rem}
+.ctrl{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.ctrl button{width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid var(--tinta);background:var(--blanco);color:var(--tinta);font:800 1.3rem/1 var(--texto);cursor:pointer}
+.ctrl button.mas{background:var(--tinta);color:var(--papel)}
+.ctrl span{min-width:1.2rem;text-align:center;font-weight:800}
+.agotado .ctrl{display:none}
+.nota{margin:-.2rem 0 .3rem;font-size:.9rem;font-weight:600}
+.tag{font-weight:800;color:var(--tomate)}
+#barra{z-index:5;position:fixed;left:0;right:0;bottom:0;padding:.75rem 1.25rem calc(.75rem + env(safe-area-inset-bottom,0px));background:var(--tinta);color:var(--papel);display:none}
+#barra.on{display:block}
+#barra div{max-width:40rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:800}
+.btn{font:800 1rem var(--texto);border:0;border-radius:.5rem;padding:.7rem 1.1rem;background:var(--tomate);color:var(--blanco);cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,#quien:focus-visible{outline:3px solid var(--tomate);outline-offset:2px}
+dialog{border:3px solid var(--tinta);border-radius:.8rem;background:var(--blanco);color:var(--tinta);width:min(92vw,28rem);padding:1.25rem}
+dialog::backdrop{background:rgba(22,38,74,.6)}
+dialog h2{margin-top:0}
+.fila{display:flex;justify-content:space-between;padding:.15rem 0}
+textarea,#quien{width:100%;font:inherit;border:2px solid var(--tinta);border-radius:.4rem;padding:.5rem;margin:.75rem 0;background:#fff;color:var(--tinta)}
+.acciones{display:flex;gap:.5rem;justify-content:flex-end}
+.btn.sec{background:transparent;color:var(--tinta);border:2px solid var(--tinta)}
+#msg{color:var(--tomate);font-weight:800;min-height:1.3em}
+
+</style>
+</head>
+<body>
+<header>
+  <span class="adorno" aria-hidden="true">🎄</span>
+  <h1>MASS RI<span class="k">K</span>I’S</h1>
+  <p class="navi">¡Feliz Navidad!</p>
+  <p class="sub" id="fecha"></p>
+</header>
+<main id="menu"></main>
+
+<div id="barra"><div><span id="resumen"></span><button class="btn" id="ver">Revisar pedido</button></div></div>
+
+<dialog id="dlg">
+  <div id="paso1">
+    <h2>Tu pedido</h2>
+    <div id="lista"></div>
+    <input id="quien" maxlength="40" placeholder="¿A nombre de quién? (opcional)">
+    <textarea id="nota" rows="2" placeholder="¿Algo que debamos saber? (sin cebolla, jugo sin azúcar…)"></textarea>
+    <div id="msg" role="status"></div>
+    <div class="acciones">
+      <button class="btn sec" id="volver">Seguir pidiendo</button>
+      <button class="btn" id="enviar">Enviar pedido</button>
+    </div>
+  </div>
+  <div id="paso2" hidden>
+    <h2>¡Pedido enviado!</h2>
+    <p>Tu pedido ya llegó a la cocina. Gracias por esperar.</p>
+    <div class="acciones"><button class="btn" id="otro">Hacer otro pedido</button></div>
+  </div>
+</dialog>
+
+<script src="menu-data.js"></script>
+<script src="datos.js"></script>
+<script>
+/* El menú y los precios están en menu-data.js */
+const abierto = h => {
+  if (!h) return true;
+  const d = new Date(), hr = d.getHours() + d.getMinutes() / 60;
+  return h.dias.includes(d.getDay()) && hr >= h.desde && hr < h.hasta;
+};
+const expandir = it => it.variantes
+  ? it.variantes.map(v => ({ nombre: it.nombre + " (" + v.etiqueta + ")", desc: it.desc, precio: v.precio ?? it.precio, agotado: it.agotado }))
+  : [it];
+
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cop = n => "$" + n.toLocaleString("es-CO");
+const cant = {};
+const MESAS = Array.from({ length: 18 }, (_, i) => String(i + 1)).concat(["19-20", "21", "A", "B"]);
+let mesa = (new URLSearchParams(location.search).get("mesa") || "").toUpperCase();
+if (mesa === "19" || mesa === "20") mesa = "19-20";
+mesa = MESAS.includes(mesa) ? mesa : "";
+
+$("fecha").textContent = "Menú del " + new Date().toLocaleDateString("es-CO", {weekday:"long", day:"numeric", month:"long"});
+
+
+const todos = [];
+[...MENU, BEBIDAS].filter(c => c.items.length && abierto(c.horario)).forEach(c => {
+  const sec = document.createElement("section");
+  sec.innerHTML = "<h2>" + esc(c.categoria) + "</h2>" + (c.nota ? '<p class="nota">' + esc(c.nota) + "</p>" : "");
+  c.items.flatMap(expandir).forEach(it => {
+    const id = todos.push(it) - 1;
+    const d = document.createElement("div");
+    d.className = "item" + (it.agotado ? " agotado" : "");
+    d.innerHTML = '<div><h3>' + esc(it.nombre) + '</h3><p>' + esc(it.desc || "") + '</p><div class="precio">' +
+      (it.agotado ? '<span class="tag">Agotado hoy</span>' : it.precio == null ? esc(TEXTO_SIN_PRECIO) : cop(it.precio)) + '</div></div>' +
+      '<div class="ctrl"><button aria-label="Quitar ' + esc(it.nombre) + '" data-q="' + id + '">−</button>' +
+      '<span id="c' + id + '">0</span><button class="mas" aria-label="Agregar ' + esc(it.nombre) + '" data-a="' + id + '">+</button></div>';
+    sec.appendChild(d);
+  });
+  $("menu").appendChild(sec);
+});
+
+$("menu").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.dataset.a ?? b.dataset.q; if (id === undefined) return;
+  cant[id] = Math.max(0, (cant[id] || 0) + (b.dataset.a !== undefined ? 1 : -1));
+  $("c" + id).textContent = cant[id];
+  actualizar();
+});
+
+function lineas(){ return Object.keys(cant).filter(k => cant[k] > 0).map(k => ({ nombre: todos[k].nombre, cant: cant[k], precio: todos[k].precio })); }
+function total(){ return lineas().reduce((s, l) => s + l.cant * (l.precio || 0), 0); }
+function actualizar(){
+  const n = lineas().reduce((s, l) => s + l.cant, 0);
+  $("barra").classList.toggle("on", n > 0);
+  $("resumen").textContent = n + (n === 1 ? " producto · " : " productos · ") + cop(total());
+}
+
+$("ver").onclick = () => {
+  $("msg").textContent = "";
+  $("paso1").hidden = false; $("paso2").hidden = true; $("enviar").disabled = false;
+  $("lista").innerHTML = lineas().map(l => '<div class="fila"><span>' + l.cant + ' × ' + esc(l.nombre) + '</span><span>' + (l.precio == null ? "—" : cop(l.cant * l.precio)) + '</span></div>').join("") +
+    '<div class="fila"><b>Total</b><b>' + cop(total()) + '</b></div>';
+  $("dlg").showModal();
+};
+$("volver").onclick = () => $("dlg").close();
+function limpiarPedido() {
+  Object.keys(cant).forEach(k => { cant[k] = 0; const c = $("c" + k); if (c) c.textContent = 0; });
+  actualizar();
+  $("quien").value = ""; $("nota").value = "";
+}
+$("otro").onclick = () => { $("dlg").close(); window.scrollTo(0, 0); };
+
+$("enviar").onclick = async () => {
+  if (!mesa && !$("quien").value.trim()) { $("msg").textContent = "Escribe tu nombre para saber a quién llevarle el pedido."; return; }
+  const pedido = { mesa: mesa || "Sin mesa", comensal: $("quien").value.trim(), items: lineas(), total: total(), nota: $("nota").value.trim(), hora: new Date().toISOString() };
+  $("enviar").disabled = true; $("msg").textContent = "Enviando…";
+  try {
+    await Promise.race([Datos.guardar(pedido), new Promise((_, rej) => setTimeout(() => rej(new Error("tiempo")), 15000))]);
+    limpiarPedido();
+    $("paso1").hidden = true; $("paso2").hidden = false;
+  } catch (err) {
+    $("msg").textContent = "No se pudo confirmar el envío. Revisa tu conexión y avísale al mesero antes de volver a enviarlo.";
+    $("enviar").disabled = false;
+  }
+};
+</script>
+</body>
+</html>
